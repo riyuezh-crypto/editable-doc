@@ -343,8 +343,6 @@
     </style>
 </head>
 <body>
-    <button class="edit-btn" onclick="openEditor()">✏️ 编辑内容</button>
-
     <header class="header">
         <div class="header-content">
             <div class="header-emoji" id="header-emoji">🦞</div>
@@ -371,42 +369,8 @@
 
     <button type="button" class="back-to-top" onclick="scrollToTop()">↑</button>
 
-    <!-- Editor Modal -->
-    <div class="modal" id="editor-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>编辑内容</h3>
-                <button class="btn btn-secondary" onclick="closeEditor()">✕</button>
-            </div>
-            <div class="modal-body">
-                <div class="section-list" id="section-list">
-                    <!-- Section list will be inserted here -->
-                </div>
-                <div id="editor-form" style="display: none; margin-top: 20px;">
-                    <div class="form-group">
-                        <label class="form-label">标题</label>
-                        <input type="text" class="form-input" id="edit-title">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Emoji</label>
-                        <input type="text" class="form-input" id="edit-emoji">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">内容 (支持 HTML)</label>
-                        <textarea class="form-textarea" id="edit-content"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeEditor()">取消</button>
-                <button class="btn btn-primary" onclick="saveChanges()">保存更改</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         let contentData = null;
-        let currentEditingIndex = -1;
 
         // Load content from JSON
         async function loadContent() {
@@ -497,73 +461,8 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Open editor
-        function openEditor() {
-            document.getElementById('editor-modal').classList.add('active');
-            renderSectionList();
-        }
-
-        // Close editor
-        function closeEditor() {
-            document.getElementById('editor-modal').classList.remove('active');
-            document.getElementById('editor-form').style.display = 'none';
-            currentEditingIndex = -1;
-        }
-
-        // Render section list in editor
-        function renderSectionList() {
-            const list = document.getElementById('section-list');
-            list.innerHTML = contentData.sections.map((section, index) => `
-                <div class="section-item ${index === currentEditingIndex ? 'active' : ''}" onclick="selectSection(${index})">
-                    <span>${section.emoji}</span>
-                    <span>${section.title}</span>
-                </div>
-            `).join('');
-        }
-
-        // Select section to edit
-        function selectSection(index) {
-            currentEditingIndex = index;
-            const section = contentData.sections[index];
-            document.getElementById('edit-title').value = section.title;
-            document.getElementById('edit-emoji').value = section.emoji;
-            document.getElementById('edit-content').value = section.content;
-            document.getElementById('editor-form').style.display = 'block';
-            renderSectionList();
-        }
-
-        // Save changes
-        function saveChanges() {
-            if (currentEditingIndex === -1) {
-                alert('请先选择一个章节');
-                return;
-            }
-
-            // Update data
-            contentData.sections[currentEditingIndex].title = document.getElementById('edit-title').value;
-            contentData.sections[currentEditingIndex].emoji = document.getElementById('edit-emoji').value;
-            contentData.sections[currentEditingIndex].content = document.getElementById('edit-content').value;
-
-            // Update nav
-            contentData.nav[currentEditingIndex].title = document.getElementById('edit-title').value;
-            contentData.nav[currentEditingIndex].emoji = document.getElementById('edit-emoji').value;
-
-            // Re-render page
-            renderPage();
-
-            // Show success message
-            alert('更改已保存！注意：这只是前端显示，刷新页面后会恢复原始内容。要永久保存，请修改 content.json 文件。');
-
-            closeEditor();
-        }
-
-        // Close modal on outside click
-        document.getElementById('editor-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'editor-modal') {
-                closeEditor();
-            }
-        });
-
+        // Load content on page load
+        loadContent();
         // Load content on page load
         loadContent();
     </script>
