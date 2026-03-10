@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可编辑文档 - OpenClaw 指南</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e55a2b;
+            --secondary: #1a1a2e;
+            --accent: #16213e;
+            --text: #2d3748;
+            --text-light: #4a5568;
+            --text-muted: #5a6b7d;
+            --bg: #f7fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --border-light: #edf2f7;
+            --code-bg: #1a1a2e;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toolbar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+
+        /* Main Layout */
+        .main-container {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: calc(100vh - 60px);
+        }
+
+        @media (max-width: 1024px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(100vh - 60px);
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .doc-list {
+            list-style: none;
+        }
+
+        .doc-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .doc-item:hover { background: var(--border-light); }
+        .doc-item.active { 
+            background: rgba(255, 107, 53, 0.1); 
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .doc-item.dragging { opacity: 0.5; }
+
+        .doc-actions {
+            margin-left: auto;
+            display: none;
+            gap: 4px;
+        }
+
+        .doc-item:hover .doc-actions { display: flex; }
+
+        .icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .icon-btn:hover { background: rgba(0,0,0,0.1); }
+
+        /* Content Area */
+        .content-area {
+            padding: 40px;
+            overflow-y: auto;
+            max-height: calc(100vh - 60px);
+        }
+
+        .editor-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .editor-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .editor-field {
+            flex: 1;
+        }
+
+        .editor-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .editor-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .editor-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .editor-emoji {
+            width: 80px;
+        }
+
+        .editor-emoji input {
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .editor-body {
+            padding: 24px;
+        }
+
+        .editor-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .editor-tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .editor-tab:hover { color: var(--text); }
+        .editor-tab.active { 
+            color: var(--primary); 
+            border-bottom-color: var(--primary);
+        }
+
+        .editor-content {
+            display: none;
+        }
+
+        .editor-content.active { display: block; }
+
+        .editor-textarea {
+            width: 100%;
+            min-height: 500px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            resize: vertical;
+        }
+
+        .editor-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .preview-content {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        /* Preview Styles */
+        .preview-content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 32px 0 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .preview-content h2:first-child { margin-top: 0; }
+        .preview-content h3 { font-size: 1.5rem; font-weight: 600; margin: 28px 0 16px; }
+        .preview-content p { margin-bottom: 16px; color: var(--text-light); }
+        .preview-content pre { background: var(--code-bg); border-radius: 12px; padding: 20px; overflow-x: auto; margin: 20px 0; }
+        .preview-content code { font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; color: #e2e8f0; }
+        .preview-content table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+        .preview-content th { background: var(--secondary); color: white; padding: 14px 16px; text-align: left; }
+        .preview-content td { padding: 14px 16px; border-bottom: 1px solid var(--border-light); }
+        .preview-content ul, .preview-content ol { margin: 16px 0; padding-left: 24px; }
+        .preview-content li { margin-bottom: 8px; }
+        .preview-content blockquote { border-left: 4px solid var(--primary); background: rgba(255, 107, 53, 0.05); padding: 20px 24px; margin: 24px 0; border-radius: 0 12px 12px 0; }
+        .preview-content .alert { padding: 20px 24px; border-radius: 12px; margin: 24px 0; }
+        .preview-content .alert-info { background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; }
+        .preview-content .alert-warning { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; }
+        .preview-content .alert-danger { background: rgba(239, 68, 68, 0.1); border-left: 4px solid #ef4444; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        /* Add Button */
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* JSON Export Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .json-output {
+            width: 100%;
+            min-height: 400px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            background: var(--bg);
+        }
+
+        /* Image Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .image-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .image-item:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-item .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .image-item:hover .delete-btn {
+            display: flex;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        /* Insert Image Button */
+        .insert-img-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.2s;
+            z-index: 100;
+        }
+
+        .insert-img-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .editor-content {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toolbar -->
+    <header class="toolbar">
+        <div class="toolbar-title">
+            <span>🦞</span>
+            <span>可编辑文档 - OpenClaw 指南</span>
+        </div>
+        <div class="toolbar-actions">
+            <button class="btn btn-secondary" onclick="addNewDoc()">
+                <span>➕</span> 新建章节
+            </button>
+            <button class="btn btn-primary" onclick="saveToFile()">
+                <span>💾</span> 保存到文件
+            </button>
+            <button class="btn btn-success" onclick="exportJSON()">
+                <span>📋</span> 导出 JSON
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">文档章节</div>
+                <ul class="doc-list" id="doc-list">
+                    <!-- Doc items will be inserted here -->
+                </ul>
+                <button class="add-btn" onclick="addNewDoc()">+ 添加新章节</button>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-title">网站信息</div>
+                <div style="padding: 12px; background: var(--bg); border-radius: 8px;">
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">网站标题</label>
+                        <input type="text" id="site-title" class="editor-input" onchange="updateSiteInfo()">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">标语</label>
+                        <input type="text" id="site-tagline" class="editor-input" onchange="updateSiteInfo()">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Emoji</label>
+                        <input type="text" id="site-emoji" class="editor-input" style="text-align: center; font-size: 20px;" onchange="updateSiteInfo()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">图片管理</div>
+                <div class="image-gallery" id="image-gallery">
+                    <!-- Images will be inserted here -->
+                </div>
+                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                    <div style="font-size: 32px; margin-bottom: 8px;">📤</div>
+                    <div>点击或拖拽上传图片</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">支持 JPG, PNG, GIF</div>
+                </div>
+                <input type="file" id="file-input" accept="image/*" multiple style="display: none;" onchange="handleFileSelect(event)">
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <div id="editor-view" style="display: none;">
+                <div class="editor-container">
+                    <div class="editor-header">
+                        <div class="editor-field editor-emoji">
+                            <div class="editor-label">Emoji</div>
+                            <input type="text" id="edit-emoji" class="editor-input" oninput="updateCurrentDoc()">
+                        </div>
+                        <div class="editor-field" style="flex: 2;">
+                            <div class="editor-label">章节标题</div>
+                            <input type="text" id="edit-title" class="editor-input" oninput="updateCurrentDoc()">
+                        </div>
+                        <div class="editor-field">
+                            <div class="editor-label">ID</div>
+                            <input type="text" id="edit-id" class="editor-input" readonly style="background: var(--bg);">
+                        </div>
+                    </div>
+                    
+                    <div class="editor-body">
+                        <div class="editor-tabs">
+                            <button class="editor-tab active" onclick="switchTab('edit')">✏️ 编辑 HTML</button>
+                            <button class="editor-tab" onclick="switchTab('preview')">👁️ 预览</button>
+                        </div>
+                        
+                        <div class="editor-content active" id="tab-edit">
+                            <textarea id="edit-content" class="editor-textarea" placeholder="在此输入 HTML 内容..." oninput="updateCurrentDoc()"></textarea>
+                        </div>
+                        
+                        <div class="editor-content" id="tab-preview">
+                            <div class="preview-content" id="preview-content"></div>
+                        </div>
+                        <button class="insert-img-btn" onclick="openImageModal()" title="插入图片">🖼️</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="empty-state" id="empty-state">
+                <div class="empty-state-icon">📄</div>
+                <h3>选择一个章节开始编辑</h3>
+                <p>或点击"新建章节"创建新文档</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="export-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>导出 JSON 数据</h3>
+                <button class="icon-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 16px; color: var(--text-muted);">复制以下内容保存为 <code>content.json</code> 文件：</p>
+                <textarea id="json-output" class="json-output" readonly></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">关闭</button>
+                <button class="btn btn-primary" onclick="copyJSON()">📋 复制到剪贴板</button>
+                <button class="btn btn-success" onclick="downloadJSON()">💾 下载文件</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initial data
+        let docData = {
+            site: {
+                title: "OpenClaw 完全新手指南",
+                emoji: "🦞",
+                tagline: "从零开始，掌握你的个人 AI 助手",
+                slogan: "OpenClaw 入门指南"
+            },
+            nav: [],
+            sections: []
+        };
+
+        let currentIndex = -1;
+
+        // Load data from localStorage or JSON file
+        async function loadData() {
+            // Try localStorage first
+            const saved = localStorage.getItem('docData');
+            if (saved) {
+                docData = JSON.parse(saved);
+                renderAll();
+                return;
+            }
+
+            // Try fetch JSON file
+            try {
+                const response = await fetch('./content.json');
+                if (response.ok) {
+                    docData = await response.json();
+                    localStorage.setItem('docData', JSON.stringify(docData));
+                }
+            } catch (e) {
+                // Use default data
+                docData = getDefaultData();
+            }
+            
+            renderAll();
+        }
+
+        function getDefaultData() {
+            return {
+                site: {
+                    title: "OpenClaw 完全新手指南",
+                    emoji: "🦞",
+                    tagline: "从零开始，掌握你的个人 AI 助手",
+                    slogan: "OpenClaw 入门指南"
+                },
+                nav: [
+                    { id: "intro", title: "简介", emoji: "👋" },
+                    { id: "install", title: "安装", emoji: "📦" },
+                    { id: "config", title: "基础配置", emoji: "⚙️" }
+                ],
+                sections: [
+                    {
+                        id: "intro",
+                        title: "简介",
+                        emoji: "👋",
+                        content: "<p>OpenClaw 是一个<strong>开源的个人 AI 助手平台</strong>。</p><h3>核心特性</h3><ul><li>本地优先</li><li>多模型支持</li><li>多渠道接入</li></ul>"
+                    },
+                    {
+                        id: "install",
+                        title: "安装",
+                        emoji: "📦",
+                        content: "<h3>快速安装</h3><pre><code>npm install -g openclaw</code></pre>"
+                    },
+                    {
+                        id: "config",
+                        title: "基础配置",
+                        emoji: "⚙️",
+                        content: "<p>运行配置向导：</p><pre><code>openclaw onboard</code></pre>"
+                    }
+                ]
+            };
+        }
+
+        function renderAll() {
+            // Update site info inputs
+            document.getElementById('site-title').value = docData.site.title;
+            document.getElementById('site-tagline').value = docData.site.tagline;
+            document.getElementById('site-emoji').value = docData.site.emoji;
+
+            // Render doc list
+            renderDocList();
+
+            // Render images
+            renderImages();
+
+            // Update toolbar title
+            document.querySelector('.toolbar-title span:last-child').textContent = docData.site.title;
+        }
+
+        function renderDocList() {
+            const list = document.getElementById('doc-list');
+            list.innerHTML = docData.sections.map((section, index) => `
+                <li class="doc-item ${index === currentIndex ? 'active' : ''}" onclick="selectDoc(${index})">
+                    <span>${section.emoji}</span>
+                    <span style="flex: 1; overflow: hidden; text-overflow: ellipsis;">${section.title}</span>
+                    <div class="doc-actions" onclick="event.stopPropagation()">
+                        <button class="icon-btn" onclick="moveDoc(${index}, -1)" title="上移">↑</button>
+                        <button class="icon-btn" onclick="moveDoc(${index}, 1)" title="下移">↓</button>
+                        <button class="icon-btn" onclick="deleteDoc(${index})" title="删除" style="color: var(--danger);">🗑</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function selectDoc(index) {
+            currentIndex = index;
+            const section = docData.sections[index];
+            
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('editor-view').style.display = 'block';
+            
+            document.getElementById('edit-emoji').value = section.emoji;
+            document.getElementById('edit-title').value = section.title;
+            document.getElementById('edit-id').value = section.id;
+            document.getElementById('edit-content').value = section.content;
+            
+            updatePreview();
+            renderDocList();
+        }
+
+        function updateCurrentDoc() {
+            if (currentIndex === -1) return;
+            
+            docData.sections[currentIndex].emoji = document.getElementById('edit-emoji').value;
+            docData.sections[currentIndex].title = document.getElementById('edit-title').value;
+            docData.sections[currentIndex].content = document.getElementById('edit-content').value;
+            
+            // Update nav
+            docData.nav[currentIndex].emoji = document.getElementById('edit-emoji').value;
+            docData.nav[currentIndex].title = document.getElementById('edit-title').value;
+            
+            renderDocList();
+            updatePreview();
+            autoSave();
+        }
+
+        function updateSiteInfo() {
+            docData.site.title = document.getElementById('site-title').value;
+            docData.site.tagline = document.getElementById('site-tagline').value;
+            docData.site.emoji = document.getElementById('site-emoji').value;
+            
+            document.querySelector('.toolbar-title span:first-child').textContent = docData.site.emoji;
+            document.querySelector('.toolbar-title span:last-child').textContent = docData.site.title;
+            
+            autoSave();
+        }
+
+        function updatePreview() {
+            const content = document.getElementById('edit-content').value;
+            document.getElementById('preview-content').innerHTML = content;
+            hljs.highlightAll();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.editor-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            if (tab === 'preview') {
+                updatePreview();
+            }
+        }
+
+        function addNewDoc() {
+            const id = 'section-' + Date.now();
+            const newSection = {
+                id: id,
+                title: "新章节",
+                emoji: "📄",
+                content: "<p>在此输入内容...</p>"
+            };
+            
+            docData.sections.push(newSection);
+            docData.nav.push({ id: id, title: "新章节", emoji: "📄" });
+            
+            renderDocList();
+            selectDoc(docData.sections.length - 1);
+            autoSave();
+            
+            showToast('新章节已创建', 'success');
+        }
+
+        function deleteDoc(index) {
+            if (!confirm('确定要删除这个章节吗？')) return;
+            
+            docData.sections.splice(index, 1);
+            docData.nav.splice(index, 1);
+            
+            if (currentIndex === index) {
+                currentIndex = -1;
+                document.getElementById('editor-view').style.display = 'none';
+                document.getElementById('empty-state').style.display = 'block';
+            } else if (currentIndex > index) {
+                currentIndex--;
+            }
+            
+            renderDocList();
+            autoSave();
+            showToast('章节已删除', 'success');
+        }
+
+        function moveDoc(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= docData.sections.length) return;
+            
+            // Swap sections
+            [docData.sections[index], docData.sections[newIndex]] = [docData.sections[newIndex], docData.sections[index]];
+            [docData.nav[index], docData.nav[newIndex]] = [docData.nav[newIndex], docData.nav[index]];
+            
+            if (currentIndex === index) {
+                currentIndex = newIndex;
+            } else if (currentIndex === newIndex) {
+                currentIndex = index;
+            }
+            
+            renderDocList();
+            autoSave();
+        }
+
+        function autoSave() {
+            localStorage.setItem('docData', JSON.stringify(docData));
+        }
+
+        function saveToFile() {
+            const dataStr = JSON.stringify(docData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'content.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('文件已下载', 'success');
+        }
+
+        function exportJSON() {
+            const jsonStr = JSON.stringify(docData, null, 2);
+            document.getElementById('json-output').value = jsonStr;
+            document.getElementById('export-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('export-modal').classList.remove('active');
+        }
+
+        function copyJSON() {
+            const jsonOutput = document.getElementById('json-output');
+            jsonOutput.select();
+            document.execCommand('copy');
+            showToast('已复制到剪贴板', 'success');
+        }
+
+        function downloadJSON() {
+            const dataStr = document.getElementById('json-output').value;
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'content.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('文件已下载', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        document.getElementById('export-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'export-modal') {
+                closeModal();
+            }
+        });
+
+        // ========== IMAGE MANAGEMENT ==========
+        let images = JSON.parse(localStorage.getItem('docImages') || '[]');
+
+        function renderImages() {
+            const gallery = document.getElementById('image-gallery');
+            if (images.length === 0) {
+                gallery.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 20px;">暂无图片</div>';
+                return;
+            }
+            
+            gallery.innerHTML = images.map((img, index) => `
+                <div class="image-item" onclick="insertImageToDoc(${index})" title="点击插入到文档">
+                    <img src="${img.data}" alt="${img.name}">
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteImage(${index})" title="删除">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            for (let file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    images.push({
+                        name: file.name,
+                        data: e.target.result,
+                        type: file.type
+                    });
+                    saveImages();
+                    renderImages();
+                    showToast(`图片 "${file.name}" 已上传`, 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+            event.target.value = '';
+        }
+
+        function deleteImage(index) {
+            if (!confirm('确定要删除这张图片吗？')) return;
+            images.splice(index, 1);
+            saveImages();
+            renderImages();
+            showToast('图片已删除', 'success');
+        }
+
+        function saveImages() {
+            localStorage.setItem('docImages', JSON.stringify(images));
+        }
+
+        function insertImageToDoc(index) {
+            if (currentIndex === -1) {
+                showToast('请先选择一个章节', 'error');
+                return;
+            }
+            
+            const img = images[index];
+            const textarea = document.getElementById('edit-content');
+            const cursorPos = textarea.selectionStart;
+            const textBefore = textarea.value.substring(0, cursorPos);
+            const textAfter = textarea.value.substring(cursorPos);
+            
+            const imgTag = `\n<img src="${img.data}" alt="${img.name}" style="max-width: 100%; border-radius: 8px; margin: 16px 0;">\n`;
+            
+            textarea.value = textBefore + imgTag + textAfter;
+            updateCurrentDoc();
+            showToast('图片已插入', 'success');
+        }
+
+        // Drag and drop upload
+        const uploadArea = document.getElementById('upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            for (let file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    images.push({
+                        name: file.name,
+                        data: e.target.result,
+                        type: file.type
+                    });
+                    saveImages();
+                    renderImages();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Image Insert Modal
+        function openImageModal() {
+            if (images.length === 0) {
+                showToast('请先上传图片', 'error');
+                return;
+            }
+            
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; padding: 20px;">';
+            images.forEach((img, index) => {
+                html += `
+                    <div style="cursor: pointer; border-radius: 8px; overflow: hidden; border: 2px solid transparent; transition: all 0.2s;" 
+                         onmouseover="this.style.borderColor='var(--primary)'" 
+                         onmouseout="this.style.borderColor='transparent'"
+                         onclick="selectImageFromModal(${index})">
+                        <img src="${img.data}" style="width: 100%; height: 150px; object-fit: cover;">
+                        <div style="padding: 8px; font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis;">${img.name}</div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.id = 'image-modal';
+            modal.innerHTML = `
+                <div class="modal" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h3>选择图片插入</h3>
+                        <button class="icon-btn" onclick="closeImageModal()">✕</button>
+                    </div>
+                    <div class="modal-body" style="padding: 0;">
+                        ${html}
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="closeImageModal()">取消</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeImageModal();
+            });
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('image-modal');
+            if (modal) modal.remove();
+        }
+
+        function selectImageFromModal(index) {
+            insertImageToDoc(index);
+            closeImageModal();
+        }
+
+        // Load data on page load
+        loadData();
+        renderImages();
+    </script>
+</body>
+</html>

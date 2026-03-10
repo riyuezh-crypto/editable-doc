@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">加载中...</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e55a2b;
+            --secondary: #1a1a2e;
+            --accent: #16213e;
+            --text: #2d3748;
+            --text-light: #4a5568;
+            --text-muted: #5a6b7d;
+            --bg: #f7fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --border-light: #edf2f7;
+            --code-bg: #1a1a2e;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 80px 20px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .header-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+        .header-emoji { font-size: 64px; margin-bottom: 20px; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-tagline { font-size: 1.25rem; color: rgba(255,255,255,0.8); margin-bottom: 24px; }
+        .header-slogan { font-size: 1rem; color: var(--primary); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+
+        .edit-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.2s;
+        }
+
+        .edit-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .nav-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            padding-left: 12px;
+        }
+
+        .nav-list { list-style: none; }
+        .nav-item { margin-bottom: 4px; }
+
+        .nav-link {
+            display: block;
+            padding: 10px 12px;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover { background: var(--border-light); color: var(--text); }
+        .nav-link.active { background: rgba(255, 107, 53, 0.1); color: var(--primary); border-left-color: var(--primary); font-weight: 500; }
+
+        .main { min-width: 0; }
+        .content { background: var(--bg-card); border-radius: 16px; padding: 48px; box-shadow: var(--shadow); }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 48px 0 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2:first-child { margin-top: 0; }
+        h3 { font-size: 1.5rem; font-weight: 600; margin: 36px 0 18px; }
+        h4 { font-size: 1.25rem; font-weight: 600; margin: 28px 0 14px; }
+        p { margin-bottom: 16px; color: var(--text-light); }
+
+        a { color: var(--primary); text-decoration: none; transition: color 0.2s; }
+        a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+        pre {
+            background: var(--code-bg);
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--border-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--primary-dark);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        th { background: var(--secondary); color: white; padding: 14px 16px; text-align: left; font-weight: 600; }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border-light); }
+        tr:last-child td { border-bottom: none; }
+        tr:nth-child(even) { background: var(--bg); }
+        tr:hover { background: rgba(255, 107, 53, 0.05); }
+
+        ul, ol { margin: 16px 0; padding-left: 24px; }
+        li { margin-bottom: 8px; color: var(--text-light); }
+
+        blockquote {
+            border-left: 4px solid var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+            padding: 20px 24px;
+            margin: 24px 0;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .alert {
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .alert-info { background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; }
+        .alert-warning { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; }
+        .alert-danger { background: rgba(239, 68, 68, 0.1); border-left: 4px solid #ef4444; }
+        .alert-success { background: rgba(34, 197, 94, 0.1); border-left: 4px solid #22c55e; }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .back-to-top.visible { opacity: 1; visibility: visible; }
+        .back-to-top:hover { background: var(--primary-dark); transform: translateY(-3px); }
+
+        /* Editor Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text); }
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-textarea { min-height: 200px; resize: vertical; }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--border-light); color: var(--text); }
+        .btn-secondary:hover { background: var(--border); }
+
+        .section-list { display: flex; flex-direction: column; gap: 8px; }
+        .section-item {
+            padding: 12px 16px;
+            background: var(--bg);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-item:hover { background: var(--border-light); }
+        .section-item.active { background: rgba(255, 107, 53, 0.1); border: 1px solid var(--primary); }
+    </style>
+</head>
+<body>
+    <button class="edit-btn" onclick="openEditor()">✏️ 编辑内容</button>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="header-emoji" id="header-emoji">🦞</div>
+            <h1 id="header-title">OpenClaw 完全新手指南</h1>
+            <p class="header-tagline" id="header-tagline">从零开始，掌握你的个人 AI 助手</p>
+            <p class="header-slogan" id="header-slogan">OpenClaw 入门指南</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="nav-title">目录</div>
+            <ul class="nav-list" id="nav-list">
+                <!-- Nav items will be inserted here -->
+            </ul>
+        </aside>
+
+        <main class="main">
+            <article class="content" id="content">
+                <!-- Content will be inserted here -->
+            </article>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" onclick="scrollToTop()">↑</button>
+
+    <!-- Editor Modal -->
+    <div class="modal" id="editor-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑内容</h3>
+                <button class="btn btn-secondary" onclick="closeEditor()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="section-list" id="section-list">
+                    <!-- Section list will be inserted here -->
+                </div>
+                <div id="editor-form" style="display: none; margin-top: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">标题</label>
+                        <input type="text" class="form-input" id="edit-title">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emoji</label>
+                        <input type="text" class="form-input" id="edit-emoji">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">内容 (支持 HTML)</label>
+                        <textarea class="form-textarea" id="edit-content"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditor()">取消</button>
+                <button class="btn btn-primary" onclick="saveChanges()">保存更改</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let contentData = null;
+        let currentEditingIndex = -1;
+
+        // Load content from JSON
+        async function loadContent() {
+            try {
+                const response = await fetch('./content.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                contentData = await response.json();
+                renderPage();
+            } catch (error) {
+                console.error('Failed to load content:', error);
+                // Try inline fallback data
+                contentData = getFallbackData();
+                renderPage();
+            }
+        }
+
+        // Fallback data embedded in HTML
+        function getFallbackData() {
+            return {"site":{"title":"OpenClaw 完全新手指南","emoji":"🦞","tagline":"从零开始，掌握你的个人 AI 助手","slogan":"OpenClaw 入门指南"},"nav":[{"id":"intro","title":"简介","emoji":"👋"},{"id":"install","title":"安装","emoji":"📦"},{"id":"config","title":"基础配置","emoji":"⚙️"},{"id":"workspace","title":"Workspace","emoji":"📁"},{"id":"auth","title":"认证配置","emoji":"🔑"},{"id":"channels","title":"消息渠道","emoji":"💬"},{"id":"multi-agent","title":"多智能体","emoji":"🤖"},{"id":"skills","title":"技能安装","emoji":"🧩"},{"id":"cli","title":"CLI 命令","emoji":"⌨️"},{"id":"security","title":"安全实践","emoji":"🔒"},{"id":"troubleshooting","title":"故障排除","emoji":"🔧"},{"id":"resources","title":"资源链接","emoji":"🔗"},{"id":"summary","title":"总结","emoji":"📝"}],"sections":[{"id":"intro","title":"简介","emoji":"👋","content":"<p>OpenClaw 是一个<strong>开源的个人 AI 助手平台</strong>。</p><h3>核心特性</h3><ul><li><strong>本地优先</strong> - 数据存储在你的设备上</li><li><strong>多模型支持</strong> - 支持 OpenAI、Anthropic、Google 等</li><li><strong>多渠道接入</strong> - Telegram、Slack、Discord 等</li><li><strong>技能系统</strong> - 通过 ClawHub 安装扩展功能</li></ul>"},{"id":"install","title":"安装","emoji":"📦","content":"<h3>快速安装</h3><pre><code class=\"language-bash\">npm install -g openclaw</code></pre>"},{"id":"config","title":"基础配置","emoji":"⚙️","content":"<p>运行配置向导：</p><pre><code class=\"language-bash\">openclaw onboard</code></pre>"},{"id":"workspace","title":"Workspace","emoji":"📁","content":"<p>Workspace 是 OpenClaw 的核心概念。</p><h3>默认位置</h3><pre><code class=\"language-bash\">~/.openclaw/workspace/</code></pre>"},{"id":"auth","title":"认证配置","emoji":"🔑","content":"<p>在配置文件中设置 API 密钥。</p>"},{"id":"channels","title":"消息渠道","emoji":"💬","content":"<p>支持多种消息渠道接入。</p>"},{"id":"multi-agent","title":"多智能体","emoji":"🤖","content":"<p>创建不同角色的 AI 助手。</p>"},{"id":"skills","title":"技能安装","emoji":"🧩","content":"<p>通过 ClawHub 安装扩展功能。</p><pre><code class=\"language-bash\">clawhub install baoyu-image-gen</code></pre>"},{"id":"cli","title":"CLI 命令","emoji":"⌨️","content":"<h3>常用命令</h3><pre><code class=\"language-bash\">openclaw gateway status\nopenclaw doctor</code></pre>"},{"id":"security","title":"安全实践","emoji":"🔒","content":"<div class=\"alert alert-danger\"><span>⚠️</span><div>永远不要公开 DM</div></div>"},{"id":"troubleshooting","title":"故障排除","emoji":"🔧","content":"<p>常见问题解决方案。</p>"},{"id":"resources","title":"资源链接","emoji":"🔗","content":"<ul><li><a href=\"https://openclaw.ai\">官网</a></li><li><a href=\"https://docs.openclaw.ai\">文档</a></li></ul>"},{"id":"summary","title":"总结","emoji":"📝","content":"<p>OpenClaw 是一个功能强大的个人 AI 助手平台。</p><hr><p style=\"text-align: center;\">祝使用愉快！🦞</p>"}]};
+        }
+
+        // Render the entire page
+        function renderPage() {
+            // Update header
+            document.title = contentData.site.title;
+            document.getElementById('header-emoji').textContent = contentData.site.emoji;
+            document.getElementById('header-title').textContent = contentData.site.title;
+            document.getElementById('header-tagline').textContent = contentData.site.tagline;
+            document.getElementById('header-slogan').textContent = contentData.site.slogan;
+
+            // Render navigation
+            const navList = document.getElementById('nav-list');
+            navList.innerHTML = contentData.nav.map(item => `
+                <li class="nav-item">
+                    <a href="#${item.id}" class="nav-link" data-id="${item.id}">
+                        <span>${item.emoji}</span> ${item.title}
+                    </a>
+                </li>
+            `).join('');
+
+            // Render content
+            const contentDiv = document.getElementById('content');
+            contentDiv.innerHTML = contentData.sections.map(section => `
+                <section id="${section.id}">
+                    <h2><span>${section.emoji}</span> ${section.title}</h2>
+                    ${section.content}
+                </section>
+            `).join('');
+
+            // Highlight code blocks
+            hljs.highlightAll();
+
+            // Setup navigation
+            setupNavigation();
+        }
+
+        // Setup navigation highlighting
+        function setupNavigation() {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (window.scrollY >= sectionTop - 200) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + current) {
+                        link.classList.add('active');
+                    }
+                });
+
+                // Back to top button
+                const backToTop = document.querySelector('.back-to-top');
+                backToTop.classList.toggle('visible', window.scrollY > 300);
+            });
+        }
+
+        // Scroll to top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Open editor
+        function openEditor() {
+            document.getElementById('editor-modal').classList.add('active');
+            renderSectionList();
+        }
+
+        // Close editor
+        function closeEditor() {
+            document.getElementById('editor-modal').classList.remove('active');
+            document.getElementById('editor-form').style.display = 'none';
+            currentEditingIndex = -1;
+        }
+
+        // Render section list in editor
+        function renderSectionList() {
+            const list = document.getElementById('section-list');
+            list.innerHTML = contentData.sections.map((section, index) => `
+                <div class="section-item ${index === currentEditingIndex ? 'active' : ''}" onclick="selectSection(${index})">
+                    <span>${section.emoji}</span>
+                    <span>${section.title}</span>
+                </div>
+            `).join('');
+        }
+
+        // Select section to edit
+        function selectSection(index) {
+            currentEditingIndex = index;
+            const section = contentData.sections[index];
+            document.getElementById('edit-title').value = section.title;
+            document.getElementById('edit-emoji').value = section.emoji;
+            document.getElementById('edit-content').value = section.content;
+            document.getElementById('editor-form').style.display = 'block';
+            renderSectionList();
+        }
+
+        // Save changes
+        function saveChanges() {
+            if (currentEditingIndex === -1) {
+                alert('请先选择一个章节');
+                return;
+            }
+
+            // Update data
+            contentData.sections[currentEditingIndex].title = document.getElementById('edit-title').value;
+            contentData.sections[currentEditingIndex].emoji = document.getElementById('edit-emoji').value;
+            contentData.sections[currentEditingIndex].content = document.getElementById('edit-content').value;
+
+            // Update nav
+            contentData.nav[currentEditingIndex].title = document.getElementById('edit-title').value;
+            contentData.nav[currentEditingIndex].emoji = document.getElementById('edit-emoji').value;
+
+            // Re-render page
+            renderPage();
+
+            // Show success message
+            alert('更改已保存！注意：这只是前端显示，刷新页面后会恢复原始内容。要永久保存，请修改 content.json 文件。');
+
+            closeEditor();
+        }
+
+        // Close modal on outside click
+        document.getElementById('editor-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'editor-modal') {
+                closeEditor();
+            }
+        });
+
+        // Load content on page load
+        loadContent();
+    </script>
+</body>
+</html>
