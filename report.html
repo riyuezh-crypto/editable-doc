@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年3.15晚会曝光报告</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+        .content { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #d32f2f; }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <article class="content">
+        <h1>2026年3.15晚会曝光问题汇总</h1>
+        <div id="report-body"></div>
+    </article>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        const reportMd = `# 2026年3.15国际消费者权益日晚会曝光问题商品及涉事企业报告
+
+## 一、晚会概况
+**时间**：2026年3月15日 20:00  
+**主题**："放心消费 品质生活"  
+
+## 二、曝光问题分类
+
+### （一）食品安全问题
+- **漂白鸡爪**：蜀福香、曾巧食品（工业双氧水漂白）
+- **泡药虾仁**：尚方舟、中青海洋、良基冷冻等（磷酸盐超标）
+- **预制菜冒充现炒**：西贝莜面村、老乡鸡、蜜雪冰城等
+- **肉品造假**：刘文祥麻辣烫（鸭/鸡冒充牛羊肉）
+- **售假烟**：美宜佳（真假混卖）
+
+### （二）公共安全与质量
+- **超标电动车**：哈啰租车、电驴哥（时速超80km/h）
+- **维修“刺客”**：啄木鸟、万师傅、轻松到家（小病大修）
+- **非标线缆**：金明阳、润雄电缆等（火灾隐患）
+- **比亚迪等车企**：续航虚标、质量隐患
+
+### （三）金融安全
+- **套路贷**：借贷宝、人人信（砍头息）
+- **荐股骗局**：鑫犇科（无资质推荐）
+- **一口价黄金**：周大生、老凤祥等（隐瞒克重）
+
+### （四）信息安全
+- **杀熟**：美团、饿了么、携程等（价格歧视）
+- **窃取信息**：云企智能、绿信科技（非法爬虫）
+
+*(注：为简略展示，完整版见报告)*`;
+        document.getElementById('report-body').innerHTML = marked.parse(reportMd);
+    </script>
+</body>
+</html>
